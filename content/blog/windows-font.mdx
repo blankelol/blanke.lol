@@ -1,0 +1,54 @@
+---
+title: "Why my website looked different on Windows"
+description: "Perfect on my iPhone, oddly plain on a PC. A small lesson about fonts, system defaults and testing on more than one device."
+date: "2026-12-01"
+---
+
+I had been working on this site for days, almost entirely on my phone. Every screenshot looked exactly how I wanted: clean type, tight headings, calm spacing.
+
+Then I opened it on a Windows PC in Chrome.
+
+Nothing was broken. The layout was fine, the colors were fine, every link worked. But it looked *off*. The headings felt wider and softer, the body text looked generic. It was the same website, and somehow it was not.
+
+## The cause
+
+The site never shipped its own font.
+
+Instead, it asked the browser to use the system font:
+
+```css
+font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+```
+
+On an iPhone or a Mac, that means San Francisco, Apple's own typeface. It is a great font, and everything I designed was tuned to it without me even noticing.
+
+Windows does not have San Francisco. So Chrome walked down the list, skipped everything Apple-specific and landed on whatever `system-ui` means there, usually Segoe UI. A perfectly fine font, just a different one. Different widths, different letter shapes, different feel.
+
+The design was not wrong. It was just designed for one font and then shown in another.
+
+## The fix
+
+The fix was to stop relying on luck and ship a font with the site.
+
+I picked [Inter](https://rsms.me/inter/). It is open source, made for screens and very close to San Francisco in spirit, so the site keeps its character everywhere.
+
+Two decisions mattered:
+
+- **Self-hosted, not loaded from Google.** The font file is part of the site itself. No extra request to a third party, no privacy question, and it loads as fast as everything else.
+- **Apple devices keep San Francisco.** Inter is placed right after the Apple fonts in the list. Phones and Macs still use the system font they already have, everything else gets Inter instead of a random fallback.
+
+```css
+font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+```
+
+One variable font file covers every weight on the site, from regular body text to the bold headings. The result: the site now looks like itself on Windows, Android and Linux too.
+
+## What I took away from it
+
+**Defaults are decisions.** Not choosing a font is still a choice. You are just letting every device choose for you, and they will not all choose the same thing.
+
+**Test where your visitors are.** I built the whole site on one phone. Most people who see it on LinkedIn will open it on a laptop, often on Windows. If I had looked there earlier, I would have caught this on day one.
+
+**Small things change the whole feel.** A font swap does not show up as a bug. Nothing turns red, nothing crashes. It just makes everything feel slightly less intentional, which is exactly the kind of problem that is easy to miss and hard to unsee.
+
+Next time I build something, I will open it on a second device before I call it done. Ideally one I do not own.
