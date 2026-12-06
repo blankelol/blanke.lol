@@ -1,5 +1,6 @@
 {
   "name": "blanke.lol",
+  "description": "Personal portfolio showcasing my projects, skills, and experience - built with Next.js, React, TypeScript, and shadcn/ui.",
   "private": true,
   "scripts": {
     "dev": "next dev",
